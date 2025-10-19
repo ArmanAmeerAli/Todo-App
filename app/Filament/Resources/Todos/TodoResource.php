@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Todos;
 use App\Filament\Resources\Todos\Pages\CreateTodo;
 use App\Filament\Resources\Todos\Pages\EditTodo;
 use App\Filament\Resources\Todos\Pages\ListTodos;
+use App\Filament\Resources\Todos\Pages\ViewTodo;
 use App\Filament\Resources\Todos\Schemas\TodoForm;
+use App\Filament\Resources\Todos\Schemas\TodoInfolist;
 use App\Filament\Resources\Todos\Tables\TodosTable;
 use App\Models\Todo;
 use BackedEnum;
@@ -13,6 +15,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class TodoResource extends Resource
 {
@@ -25,6 +29,11 @@ class TodoResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return TodoForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return TodoInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
@@ -44,7 +53,16 @@ class TodoResource extends Resource
         return [
             'index' => ListTodos::route('/'),
             'create' => CreateTodo::route('/create'),
+            'view' => ViewTodo::route('/{record}'),
             'edit' => EditTodo::route('/{record}/edit'),
         ];
+    }
+
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return parent::getRecordRouteBindingEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
     }
 }
