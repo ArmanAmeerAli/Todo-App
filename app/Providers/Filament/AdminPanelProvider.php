@@ -18,6 +18,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Filament\Support\Enums\Width;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -29,6 +30,9 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->registration()
+            ->maxContentWidth(Width::Full)
+            ->unsavedChangesAlerts()// when user editing the data, sometimes they navigate away (make user aware of the changes)
+            ->brandName( name: 'My Todo App')
             ->passwordReset()
             ->colors([
                 'primary' => Color::Sky,
